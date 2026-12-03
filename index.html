@@ -1,0 +1,184 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Cricketers Management</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        background-color: #f4f4f4;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      .form-container {
+        width: 350px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+      }
+
+      input {
+        width: 95%;
+        padding: 10px;
+        margin: 8px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      button {
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        margin: 10px;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      .buttons {
+        text-align: center;
+      }
+
+      table {
+        width: 70%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: white;
+      }
+
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: center;
+      }
+
+      th {
+        background-color: #007bff;
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Cricketers Management</h2>
+
+    <div class="form-container">
+      <h3>Add Cricketer</h3>
+
+      <input type="number" id="jno" placeholder="Jersey Number" required />
+
+      <input type="text" id="cname" placeholder="Cricketer Name" required />
+
+      <input type="text" id="country" placeholder="Country" required />
+
+      <div class="buttons">
+        <button onclick="addCricketer()">Add Cricketer</button>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button onclick="fetchCricketers()">Fetch Cricketers</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Jersey Number</th>
+          <th>Cricketer Name</th>
+          <th>Country</th>
+        </tr>
+      </thead>
+
+      <tbody id="cricketerTable"></tbody>
+    </table>
+
+    <script>
+      const API = "https://cricketers-players-api.onrender.com/cricket";
+
+      // ADD CRICKETER
+      async function addCricketer() {
+        const player = {
+          jno: Number(document.getElementById("jno").value),
+          cname: document.getElementById("cname").value,
+          country: document.getElementById("country").value,
+        };
+
+        if (!player.jno || !player.cname.trim() || !player.country.trim()) {
+          alert("Please fill all fields!");
+          return;
+        }
+
+        try {
+          const response = await fetch(API + "/add", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(player),
+          });
+
+          if (!response.ok) {
+            throw new Error("HTTP Error: " + response.status);
+          }
+
+          alert("Cricketer added successfully!");
+
+          // Clear input fields
+          document.getElementById("jno").value = "";
+          document.getElementById("cname").value = "";
+          document.getElementById("country").value = "";
+
+          // Refresh table
+          //fetchCricketers();
+        } catch (error) {
+          alert("Unable to add cricketer!");
+
+          console.log(error);
+        }
+      }
+
+      // FETCH CRICKETERS
+      async function fetchCricketers() {
+        try {
+          const response = await fetch(API + "/fetch");
+
+          if (!response.ok) {
+            throw new Error("HTTP Error: " + response.status);
+          }
+
+          const data = await response.json();
+
+          let rows = "";
+
+          data.forEach((player) => {
+            rows += `
+                        <tr>
+                            <td>${player.jno}</td>
+                            <td>${player.cname}</td>
+                            <td>${player.country}</td>
+                        </tr>
+                    `;
+          });
+
+          document.getElementById("cricketerTable").innerHTML = rows;
+        } catch (error) {
+          alert("Unable to fetch cricketer records!");
+
+          console.log(error);
+        }
+      }
+    </script>
+  </body>
+</html>
